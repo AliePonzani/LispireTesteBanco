@@ -10,16 +10,16 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @Query private var inspirations: [Inspiration]
 
     var body: some View {
         NavigationSplitView {
             List {
-                ForEach(items) { item in
+                ForEach(inspirations) { inspiration in
                     NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
+                        Text("\(inspiration.title) id: \(inspiration.id)")
                     } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+                        Text(inspiration.title)
                     }
                 }
                 .onDelete(perform: deleteItems)
@@ -46,15 +46,32 @@ struct ContentView: View {
 
     private func addItem() {
         withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
+            let newInspiration = Inspiration(
+                title: "Nova Inspiração #\(inspirations.count + 1)",
+                textContent: "Conteúdo da inspiração..."
+            )
+            modelContext.insert(newInspiration)
+            
+            // Salvar explicitamente (recomendado para CloudKit)
+            do {
+                try modelContext.save()
+            } catch {
+                print("Erro ao salvar: \(error)")
+            }
         }
     }
 
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
             for index in offsets {
-                modelContext.delete(items[index])
+                            modelContext.delete(inspirations[index])
+            }
+            
+            // Salvar após deletar
+            do {
+                try modelContext.save()
+            } catch {
+                print("Erro ao deletar: \(error)")
             }
         }
     }
@@ -62,5 +79,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: Inspiration.self, inMemory: true)
 }
