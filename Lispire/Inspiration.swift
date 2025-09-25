@@ -8,6 +8,14 @@
 import Foundation
 import SwiftData
 
+enum InspirationContent {
+    case text(String)
+    case image(Data)
+    case cameraPhoto(Data)
+    case audio(Data)
+    case link(URL)
+}
+
 @Model
 final class Inspiration : Identifiable {
     var id: UUID = UUID()
@@ -16,22 +24,43 @@ final class Inspiration : Identifiable {
     var textContent: String?
     var audioContent: Data?
     var imageContent: Data?
-    var videoContent: String?
     var linkContent: String?
     
     // TORNAR OPCIONAL
     @Relationship(inverse: \Tag.inspirations)
     var tags: [Tag]? // Opcional para CloudKit
     
-    init(id: UUID? = nil, title: String, textContent: String? = nil, audioContent: Data? = nil, imageContent: Data? = nil, videoContent: String? = nil, linkContent: String? = nil, tags:[Tag]? = nil) {
+    init(id: UUID? = nil, title: String, inspirationContent: InspirationContent, tags:[Tag]? = nil) {
         self.id = id ?? UUID()
         self.title = title
-        self.textContent = textContent
-        self.audioContent = audioContent
-        self.imageContent = imageContent
-        self.videoContent = videoContent
-        self.linkContent = linkContent
         self.tags = tags
+        switch inspirationContent {
+            case .text(let text):
+                self.textContent = text
+                self.audioContent = nil
+                self.imageContent = nil
+                self.linkContent = nil
+            case .image(let data):
+                self.textContent = nil
+                self.audioContent = nil
+                self.imageContent = data
+                self.linkContent = nil
+            case .cameraPhoto(let data):
+                self.textContent = nil
+                self.audioContent = nil
+                self.imageContent = data
+                self.linkContent = nil
+            case .audio(let data):
+                self.textContent = nil
+                self.audioContent = data
+                self.imageContent = nil
+                self.linkContent = nil
+            case .link(let url):
+                self.textContent = nil
+                self.audioContent = nil
+                self.imageContent = nil
+                self.linkContent = url.absoluteString
+            }
     }
 }
 
